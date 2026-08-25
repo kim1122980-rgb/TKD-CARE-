@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAEKWONDO CARE HEALTH V4</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#14213d;--muted:#6b7280;--line:#e2e8f0;--navy:#163a5f;--blue:#2f80ed;--green:#27ae60;--yellow:#f2c94c;--red:#eb5757;--softg:#eaf8f0;--softy:#fff8df;--softr:#fdeeee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans KR",sans-serif;color:var(--text)}
+.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:var(--navy);color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh}.brand{font-weight:900;font-size:21px}.sub{font-size:12px;opacity:.72;line-height:1.5;margin:8px 0 24px}.nav button{width:100%;border:0;background:transparent;color:#e4edf6;padding:12px;text-align:left;border-radius:11px;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#ffffff1c}.main{padding:26px;max-width:1500px;width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.top h1{margin:0;font-size:27px}.small{font-size:12px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 24px #0f172a0a}.grid{display:grid;gap:15px}.kpis{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1.4fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.label{font-size:12px;color:var(--muted)}.value{font-size:30px;font-weight:900;margin-top:8px}.section{font-size:17px;font-weight:900;margin-bottom:13px}.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#fff;border:1px solid var(--line);color:var(--text)}.danger{background:var(--softr);color:#a61b1b}.green{background:var(--softg);color:#157347}.yellow{background:var(--softy);color:#836900}.red{background:var(--softr);color:#a61b1b}.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-weight:800;font-size:12px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.view{display:none}.view.active{display:block}
+table{width:100%;border-collapse:collapse}th,td{font-size:13px;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:#fafbfd;color:var(--muted);position:sticky;top:0}.table{overflow:auto;max-height:68vh}
+.scores{display:flex;gap:5px}.scores button{width:35px;height:33px;border:1px solid var(--line);background:#fff;border-radius:8px;font-weight:900}.scores .s0,.scores .s1{background:var(--softr)}.scores .s2{background:var(--softy)}.scores .s3{background:var(--softg)}
+.student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.student{cursor:pointer}.row{display:grid;grid-template-columns:1fr 80px 90px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+canvas{width:100%;height:280px}.progress{height:8px;background:#edf1f6;border-radius:999px;overflow:hidden}.progress span{display:block;height:100%;background:var(--blue)}
+.notice{background:#eef6ff;border:1px solid #d5e8ff;padding:12px;border-radius:12px;font-size:13px;line-height:1.6}.linkbox{display:flex;gap:8px;align-items:center}.linkbox input{font-size:12px}
+@media(max-width:950px){.app{grid-template-columns:1fr}.side{height:auto;position:relative}.nav{display:flex;overflow:auto}.nav button{min-width:120px}.kpis,.two,.three,.student-grid,.form{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.main{padding:14px}.kpis,.two,.three,.student-grid,.form{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.row{grid-template-columns:1fr 65px 82px}}
+</style></head><body>
+<div class="app">
+<aside class="side">
+<div class="brand">TAEKWONDO CARE</div><div class="sub">SERVER EDITION V4<br>로그인 · DB · 여러 기기 · 부모님 링크</div>
+<div class="nav">
+<button class="active" data-v="dash">대시보드</button><button data-v="students">수련생</button><button data-v="measure">정기 측정</button><button data-v="report">성장 리포트</button><button data-v="system">시스템</button>
+</div></aside>
+<main class="main">
+<div class="top"><div><h1 id="title">케어 대시보드</h1><div class="small">서버에 저장되어 같은 서버 주소로 접속한 모든 기기에서 동기화됩니다.</div></div>
+<div><span class="small">{{user}}님</span> <button class="btn primary" onclick="show('measure')">+ 측정</button> <form action="/logout" method="post" style="display:inline"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn secondary">로그아웃</button></form></div></div>
+
+<section id="dash" class="view active">
+<div class="grid kpis">
+<div class="card"><div class="label">등록 수련생</div><div id="kStudents" class="value">0</div></div>
+<div class="card"><div class="label">누적 측정</div><div id="kMeasures" class="value">0</div></div>
+<div class="card"><div class="label">평균 성장점수</div><div id="kAvg" class="value">-</div></div>
+<div class="card"><div class="label">조금 더 살펴볼 수련생</div><div id="kRisk" class="value">0</div></div>
+</div>
+<div class="grid two" style="margin-top:15px"><div class="card"><div class="section">최근 수련생 성장점수</div><canvas id="dashChart" width="900" height="300"></canvas></div>
+<div class="card"><div class="section">우선 확인</div><div id="priority"></div></div></div>
+<div class="card" style="margin-top:15px"><div class="section">수련생</div><div id="dashStudents" class="student-grid"></div></div>
+</section>
+
+<section id="students" class="view">
+<div class="card"><div class="section">수련생 등록</div><div class="form">
+<div><label>이름</label><input id="sName"></div><div><label>생년월일</label><input id="sBirth" type="date"></div>
+<div><label>학년</label><input id="sGrade" placeholder="예: 초4"></div><div><label>수련 시작일</label><input id="sStart" type="date"></div></div>
+<div style="margin-top:10px"><label>메모</label><textarea id="sMemo"></textarea></div><button id="addStudentBtn" class="btn primary" style="margin-top:10px" onclick="addStudent()">수련생 등록</button><div id="studentRegisterStatus" class="small" style="margin-top:9px"></div></div>
+<div class="card" style="margin-top:15px"><div class="section">수련생 관리</div><div id="studentList" class="student-grid"></div></div>
+</section>
+
+<section id="measure" class="view">
+<div class="card"><div class="section">정기 측정</div>
+<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px"><button id="bcore" class="btn primary" onclick="mode='core';renderMeasure()">CORE 8 · 3~5분</button><button id="bstandard" class="btn secondary" onclick="mode='standard';renderMeasure()">STANDARD 12</button><button id="bfull" class="btn secondary" onclick="mode='full';renderMeasure()">FULL 36</button></div>
+<div class="form"><div><label>수련생</label><select id="mStudent"></select></div><div><label>측정일</label><input id="mDate" type="date"></div><div><label>지도자</label><input id="mCoach" value="{{user}}"></div><div><label>컨디션</label><select id="mCondition"><option>좋음</option><option selected>보통</option><option>피곤함</option></select></div></div>
+<div style="margin-top:12px;padding:12px;background:#fafbfd;border-radius:12px"><div class="small"><b>선택 실측값</b> — 3점 이후의 성장까지 기록하고 싶을 때만 입력</div><div class="form" style="margin-top:8px">
+<div><label>발목 유연성(cm)</label><input id="ankle" type="number" step=".1"></div><div><label>엎드려 버티기(초)</label><input id="plank" type="number"></div><div><label>한발서기(초)</label><input id="balance" type="number"></div><div><label>제자리멀리뛰기(cm)</label><input id="jump" type="number"></div></div></div>
+</div>
+<div class="card" style="margin-top:15px"><div class="progress"><span id="mProgress"></span></div><div id="mProgressText" class="small" style="margin:7px 0 12px"></div><div class="table"><table><thead><tr><th>#</th><th>영역</th><th>검사</th><th>확인할 점</th><th>점수</th><th>선택 기준</th></tr></thead><tbody id="measureRows"></tbody></table></div><div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="saveMeasurement()">저장</button></div></div>
+</section>
+
+<section id="report" class="view">
+<div class="card"><div class="form"><div><label>수련생</label><select id="rStudent" onchange="renderReport()"></select></div><div><label>부모님 전용 링크</label><button class="btn primary" onclick="makeParentLink()">링크 만들기/복사</button></div><div><label>보안</label><button class="btn secondary" onclick="resetParentLink()">기존 링크 끊고 새로 만들기</button></div></div><div id="shareStatus" class="notice" style="margin-top:10px;display:none"></div>
+<div id="parentLinkArea" style="margin-top:10px"></div></div>
+<div id="reportBody" style="margin-top:15px"></div>
+</section>
+
+<section id="system" class="view">
+<div class="grid two"><div class="card"><div class="section">서버·DB 상태 확인</div>
+<div class="small">수련생 등록이 안 될 때 먼저 이 버튼을 눌러 서버와 데이터베이스 연결 상태를 확인할 수 있습니다.</div>
+<button class="btn primary" style="margin-top:10px" onclick="checkDiagnostics()">상태 점검</button>
+<div id="diagnosticResult" class="notice" style="margin-top:10px;display:none"></div></div>
+<div class="card"><div class="section">서버 동기화</div><div class="notice">이 V4는 브라우저가 아니라 서버의 SQLite DB에 저장합니다. 휴대폰·태블릿·PC가 <b>같은 서버 주소</b>로 접속하면 최신 데이터를 함께 봅니다.</div></div>
+<div class="card"><div class="section">비밀번호 변경</div><label>현재 비밀번호</label><input id="oldPw" type="password"><label style="margin-top:9px">새 비밀번호 (8자 이상)</label><input id="newPw" type="password"><button class="btn primary" style="margin-top:10px" onclick="changePassword()">변경</button></div></div>
+<div class="card" style="margin-top:15px"><div class="section">온라인 데이터 백업</div><div class="small">서버 DB에 저장된 수련생과 측정기록을 JSON 파일로 내려받아 별도로 보관할 수 있습니다.</div><button class="btn primary" style="margin-top:10px" onclick="downloadBackup()">백업 파일 다운로드</button></div>
+<div class="card" style="margin-top:15px"><div class="section">학부모 링크 안내</div><div class="small">학부모 링크에는 로그인 없이 해당 수련생의 성장 리포트만 표시됩니다. 링크가 외부에 노출됐다고 판단되면 '기존 링크 끊고 새로 만들기'를 누르세요.</div></div>
+</section>
+</main></div>
+<script>
+let state={students:[],measurements:[],assessments:[],parent_links:{}}, scores=[], mode="core", editId=null, csrfToken="{{csrf_token()}}";
+const sName=document.getElementById("sName"),sBirth=document.getElementById("sBirth"),sGrade=document.getElementById("sGrade"),sStart=document.getElementById("sStart"),sMemo=document.getElementById("sMemo"),addStudentBtn=document.getElementById("addStudentBtn"),studentRegisterStatus=document.getElementById("studentRegisterStatus");
+const studentList=document.getElementById("studentList"),dashStudents=document.getElementById("dashStudents"),mStudent=document.getElementById("mStudent"),rStudent=document.getElementById("rStudent");
+const mDate=document.getElementById("mDate"),mCoach=document.getElementById("mCoach"),mCondition=document.getElementById("mCondition"),ankle=document.getElementById("ankle"),plank=document.getElementById("plank"),balance=document.getElementById("balance"),jump=document.getElementById("jump");
+const measureRows=document.getElementById("measureRows"),mProgress=document.getElementById("mProgress"),mProgressText=document.getElementById("mProgressText");
+const kStudents=document.getElementById("kStudents"),kMeasures=document.getElementById("kMeasures"),kAvg=document.getElementById("kAvg"),kRisk=document.getElementById("kRisk"),priority=document.getElementById("priority"),dashChart=document.getElementById("dashChart");
+const reportBody=document.getElementById("reportBody"),parentLinkArea=document.getElementById("parentLinkArea"),shareStatus=document.getElementById("shareStatus");
+const oldPw=document.getElementById("oldPw"),newPw=document.getElementById("newPw"),diagnosticResult=document.getElementById("diagnosticResult");
+const CORE_ITEMS=["발목 배굴","딥 스쿼트","한발 스쿼트","프론트 플랭크","한발서기","제자리멀리뛰기","한발 착지","지지발 안정성"];
+const STANDARD_ITEMS=[...CORE_ITEMS,"고관절 회전","푸시업","크로스 패턴","좌우 발차기 균형"];
+async function api(url,opt={}){
+  const headers={"Content-Type":"application/json",...(opt.headers||{})};
+  if(opt.method && opt.method!=="GET" && csrfToken) headers["X-CSRF-Token"]=csrfToken;
+  let r;
+  try {
+    r=await fetch(url,{...opt,headers,credentials:"same-origin"});
+  } catch(e) {
+    throw new Error("서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.");
+  }
+  if(r.status===401){ location="/login"; throw new Error("로그인이 만료되었습니다."); }
+  let d={};
+  try { d=await r.json(); } catch(e) { d={error:"서버 응답을 읽지 못했습니다."}; }
+  if(!r.ok) {
+    const extra=d.detail ? "\\n\\n상세: "+d.detail : "";
+    throw new Error((d.error||("서버 오류 "+r.status))+extra);
+  }
+  return d;
+}
+async function reload(){state=await api("/api/bootstrap");csrfToken=state.csrf_token||csrfToken;scores=Array(state.assessments.length).fill(null);renderAll()}
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===id));document.getElementById("title").textContent={dash:"케어 대시보드",students:"수련생 관리",measure:"정기 측정",report:"성장 리포트",system:"시스템"}[id];if(id==="report")renderReport()}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+const latest=sid=>state.measurements.filter(m=>m.student_id===sid).sort((a,b)=>a.measured_at.localeCompare(b.measured_at)).slice(-1)[0];
+const histories=sid=>state.measurements.filter(m=>m.student_id===sid).sort((a,b)=>a.measured_at.localeCompare(b.measured_at));
+const idxOf=item=>state.assessments.findIndex(a=>a.item===item);
+function score(m){if(!m)return null;const vals=CORE_ITEMS.map(x=>m.scores[idxOf(x)]).filter(Number.isFinite);return vals.length?vals.reduce((a,b)=>a+b,0)/(vals.length*3):null}
+function scoreText(v){return v==null?"-":Math.round(v*100)+"점"}function status(v){if(v==null)return["측정 전","yellow"];if(v<.5)return["조금 더 키워볼 부분","red"];if(v<.75)return["성장 중","yellow"];return["잘하고 있어요","green"]}
+async function addStudent(){
+  const name=sName.value.trim();
+  if(!name){ sName.focus(); return alert("수련생 이름을 입력해 주세요."); }
+  addStudentBtn.disabled=true;
+  addStudentBtn.textContent="저장 중...";
+  studentRegisterStatus.textContent="서버에 수련생 정보를 저장하고 있습니다.";
+  try {
+    const result=await api("/api/students",{
+      method:"POST",
+      body:JSON.stringify({
+        name,
+        birth:sBirth.value,
+        grade:sGrade.value,
+        start_date:sStart.value,
+        memo:sMemo.value
+      })
+    });
+    ["sName","sBirth","sGrade","sStart","sMemo"].forEach(id=>document.getElementById(id).value="");
+    studentRegisterStatus.textContent=`✓ ${result.name||name} 수련생이 정상 등록되었습니다.`;
+    await reload();
+    show("students");
+  } catch(e) {
+    console.error(e);
+    studentRegisterStatus.textContent="등록 실패: "+e.message;
+    alert("수련생 등록에 실패했습니다.\\n\\n"+e.message);
+  } finally {
+    addStudentBtn.disabled=false;
+    addStudentBtn.textContent="수련생 등록";
+  }
+}
+async function delStudent(id){if(!confirm("수련생과 모든 측정기록을 삭제할까요?"))return;await api("/api/students/"+id,{method:"DELETE"});await reload()}
+function renderStudents(){const cards=state.students.map(s=>{const m=latest(s.id),p=score(m),st=status(p);return `<div class="card student" onclick="openReport(${s.id})"><b>${s.name}</b><div class="small">${s.grade||"-"} · 측정 ${histories(s.id).length}회</div><div style="margin-top:10px"><span class="badge ${st[1]}">${st[0]}</span> <b>${scoreText(p)}</b></div><button class="btn danger" style="margin-top:10px" onclick="event.stopPropagation();delStudent(${s.id})">삭제</button></div>`}).join("");studentList.innerHTML=cards||'<div class="small">수련생을 등록해 주세요.</div>';dashStudents.innerHTML=cards||'<div class="small">수련생을 등록해 주세요.</div>';mStudent.innerHTML=state.students.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");rStudent.innerHTML=state.students.map(s=>`<option value="${s.id}">${s.name}</option>`).join("")}
+function activeIndexes(){if(mode==="core")return CORE_ITEMS.map(idxOf).filter(i=>i>=0);if(mode==="standard")return STANDARD_ITEMS.map(idxOf).filter(i=>i>=0);return state.assessments.map((_,i)=>i)}
+function renderMeasure(){["core","standard","full"].forEach(x=>document.getElementById("b"+x).className="btn "+(mode===x?"primary":"secondary"));const inds=activeIndexes();measureRows.innerHTML=inds.map((i,n)=>{const a=state.assessments[i],s=scores[i];return `<tr><td>${n+1}</td><td>${a.area}</td><td><b>${a.item==="발목 배굴"?"발목 유연성":a.item}</b></td><td>${a.point}</td><td><div class="scores">${[0,1,2,3].map(v=>`<button class="${s===v?"s"+v:""}" onclick="scores[${i}]=${v};renderMeasure()">${v}</button>`).join("")}</div></td><td>${s==null?"점수를 선택하세요":s+"점 · "+a.criteria[s]}</td></tr>`}).join("");const done=inds.filter(i=>Number.isFinite(scores[i])).length;mProgress.style.width=(done/inds.length*100)+"%";mProgressText.textContent=`${done} / ${inds.length} 완료`}
+async function saveMeasurement(){if(!mStudent.value)return alert("수련생을 선택해 주세요.");const inds=activeIndexes(),clean=Array(state.assessments.length).fill(null);inds.forEach(i=>clean[i]=Number.isFinite(scores[i])?scores[i]:null);const body={student_id:Number(mStudent.value),measured_at:mDate.value||new Date().toISOString().slice(0,10),coach_name:mCoach.value,condition:mCondition.value,mode,scores:clean,metrics:{ankleCm:num(ankle.value),plankSec:num(plank.value),balanceSec:num(balance.value),jumpCm:num(jump.value)}};if(editId)await api("/api/measurements/"+editId,{method:"PUT",body:JSON.stringify(body)});else await api("/api/measurements",{method:"POST",body:JSON.stringify(body)});editId=null;await reload();show("report");rStudent.value=body.student_id;renderReport()}
+function num(v){return v===""?null:Number(v)}
+async function editMeasurement(id){const m=state.measurements.find(x=>x.id===id);if(!m)return;editId=id;scores=[...m.scores];mode=m.mode||"core";show("measure");mStudent.value=m.student_id;mDate.value=m.measured_at;mCoach.value=m.coach_name||"";mCondition.value=m.condition||"보통";ankle.value=m.metrics?.ankleCm??"";plank.value=m.metrics?.plankSec??"";balance.value=m.metrics?.balanceSec??"";jump.value=m.metrics?.jumpCm??"";renderMeasure()}
+async function delMeasurement(id){if(!confirm("이 측정 기록을 삭제할까요?"))return;await api("/api/measurements/"+id,{method:"DELETE"});await reload();renderReport()}
+function openReport(id){show("report");rStudent.value=id;renderReport()}
+function renderDash(){kStudents.textContent=state.students.length;kMeasures.textContent=state.measurements.length;const vals=state.students.map(s=>score(latest(s.id))).filter(v=>v!=null);kAvg.textContent=vals.length?scoreText(vals.reduce((a,b)=>a+b,0)/vals.length):"-";kRisk.textContent=vals.filter(v=>v<.5).length;const pr=state.students.map(s=>({s,p:score(latest(s.id))})).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p).slice(0,5);priority.innerHTML=pr.map(x=>{const st=status(x.p);return `<div class="row"><b>${x.s.name}</b><span>${scoreText(x.p)}</span><span class="badge ${st[1]}">${st[0]}</span></div>`}).join("")||'<div class="small">측정 데이터가 없습니다.</div>';drawBar(dashChart,state.students.slice(0,10).map(s=>({label:s.name,value:score(latest(s.id))||0})))}
+function parentAreaName(n){return({"발·발목":"발과 발목","무릎·하지정렬":"무릎과 다리 움직임","고관절·골반":"골반과 다리 움직임","코어·몸통":"몸통 힘과 안정성","상체·어깨":"상체와 어깨 움직임","균형·협응":"균형감각","파워·민첩성":"점프와 빠른 움직임","착지·부상예방":"안전한 착지","태권도 특화":"태권도 동작"})[n]||n}
+function areaScores(m){const out={};if(!m)return out;[...new Set(state.assessments.map(a=>a.area))].forEach(area=>{const vals=state.assessments.map((a,i)=>a.area===area?m.scores[i]:null).filter(Number.isFinite);out[area]=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null});return out}
+
+function sixForReport(m){
+  if(!m)return[
+    {label:"몸의 움직임",value:null},{label:"다리 움직임",value:null},{label:"몸통 힘",value:null},
+    {label:"균형감각",value:null},{label:"점프·착지",value:null},{label:"태권도 동작",value:null}
+  ];
+  const get=item=>{const i=idxOf(item);return i>=0&&Number.isFinite(m.scores[i])?m.scores[i]:null};
+  const avg=items=>{const v=items.map(get).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  return[
+    {label:"몸의 움직임",value:avg(["발목 배굴"])},
+    {label:"다리 움직임",value:avg(["딥 스쿼트","한발 스쿼트"])},
+    {label:"몸통 힘",value:avg(["프론트 플랭크"])},
+    {label:"균형감각",value:avg(["한발서기"])},
+    {label:"점프·착지",value:avg(["제자리멀리뛰기","한발 착지"])},
+    {label:"태권도 동작",value:avg(["지지발 안정성"])}
+  ];
+}
+function drawAdminRadar(c,now,before){
+  if(!c)return;
+  const x=c.getContext("2d"),W=c.width,H=c.height,cx=W/2,cy=H/2+5,R=Math.min(W,H)*.31,N=6;
+  x.clearRect(0,0,W,H);x.font="13px sans-serif";x.textAlign="center";x.textBaseline="middle";
+  for(let level=1;level<=4;level++){
+    const rr=R*level/4;x.beginPath();
+    for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N,xx=cx+Math.cos(a)*rr,yy=cy+Math.sin(a)*rr;i?x.lineTo(xx,yy):x.moveTo(xx,yy)}
+    x.closePath();x.strokeStyle="#dfe6ee";x.lineWidth=1;x.stroke();
+  }
+  now.forEach((d,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/N,xx=cx+Math.cos(a)*R,yy=cy+Math.sin(a)*R;
+    x.beginPath();x.moveTo(cx,cy);x.lineTo(xx,yy);x.strokeStyle="#e7edf4";x.stroke();
+    x.fillStyle="#4b5563";x.fillText(d.label,cx+Math.cos(a)*(R+42),cy+Math.sin(a)*(R+30));
+  });
+  function poly(arr,stroke,fill,lw){
+    if(!arr)return;x.beginPath();
+    arr.forEach((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/N,r=(d.value||0)/3,xx=cx+Math.cos(a)*R*r,yy=cy+Math.sin(a)*R*r;i?x.lineTo(xx,yy):x.moveTo(xx,yy)});
+    x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=stroke;x.lineWidth=lw;x.stroke();
+  }
+  poly(before,"#9ca3af","rgba(156,163,175,.10)",2);
+  poly(now,"#2f80ed","rgba(47,128,237,.18)",3);
+  x.textAlign="left";x.font="12px sans-serif";
+  x.fillStyle="#9ca3af";x.fillRect(15,H-19,18,4);x.fillStyle="#6b7280";x.fillText("첫 측정",40,H-16);
+  x.fillStyle="#2f80ed";x.fillRect(112,H-19,18,4);x.fillStyle="#6b7280";x.fillText("최근 측정",137,H-16);
+}
+
+function renderReport(){
+  const sid=Number(rStudent.value);
+  const s=state.students.find(x=>x.id===sid);
+  if(!s){
+    reportBody.innerHTML='<div class="card small">수련생을 선택해 주세요.</div>';
+    parentLinkArea.innerHTML="";
+    shareStatus.style.display="none";
+    return;
+  }
+  const ms=histories(sid),first=ms[0],last=ms.slice(-1)[0],fp=score(first),lp=score(last);
+  const delta=fp!=null&&lp!=null?lp-fp:null,st=status(lp),areas=areaScores(last);
+  const sorted=Object.entries(areas).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1]);
+
+  reportBody.innerHTML=`
+    <div class="grid kpis">
+      <div class="card"><div class="label">수련생</div><div class="value" style="font-size:24px">${s.name}</div><div class="small">${s.grade||"-"} · ${ms.length}회 측정</div></div>
+      <div class="card"><div class="label">현재 성장점수</div><div class="value">${scoreText(lp)}</div></div>
+      <div class="card"><div class="label">처음과 비교</div><div class="value">${delta==null?"-":(delta>=0?"+":"")+Math.round(delta*100)+"점"}</div></div>
+      <div class="card"><div class="label">현재 모습</div><div style="margin-top:14px"><span class="badge ${st[1]}">${st[0]}</span></div></div>
+    </div>
+    <div class="grid two" style="margin-top:15px">
+      <div class="card"><div class="section">성장점수 변화</div><canvas id="trend" width="900" height="320"></canvas></div>
+      <div class="card"><div class="section">몸의 6가지 움직임 균형</div><canvas id="adminRadar" width="560" height="340"></canvas><div class="small" style="text-align:center;margin-top:5px">회색은 첫 측정, 파란색은 최근 측정입니다.</div></div>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <div class="section">잘하고 있는 부분 / 더 키워볼 부분</div>
+      ${sorted.map(([a,v])=>{const z=status(v/3);return `<div class="row"><b>${parentAreaName(a)}</b><span>${Math.round(v/3*100)}점</span><span class="badge ${z[1]}">${z[0]}</span></div>`}).join("")||'<div class="small">측정 전입니다.</div>'}
+    </div>
+    <div class="card" style="margin-top:15px">
+      <div class="section">성장 기록</div>
+      <div class="table"><table><thead><tr><th>날짜</th><th>검사</th><th>성장점수</th><th>지도자</th><th>관리</th></tr></thead><tbody>
+      ${ms.map(m=>`<tr><td>${m.measured_at}</td><td>${m.mode==="full"?"FULL 36":m.mode==="standard"?"STANDARD 12":"CORE 8"}</td><td>${scoreText(score(m))}</td><td>${m.coach_name||"-"}</td><td><button class="btn secondary" onclick="editMeasurement(${m.id})">수정</button> <button class="btn danger" onclick="delMeasurement(${m.id})">삭제</button></td></tr>`).join("")||'<tr><td colspan="5">기록 없음</td></tr>'}
+      </tbody></table></div>
+    </div>`;
+
+  setTimeout(()=>{
+    drawLine(document.getElementById("trend"),ms.map(m=>({label:m.measured_at.slice(2,7).replace("-","."),value:score(m)})));
+    drawAdminRadar(document.getElementById("adminRadar"),sixForReport(last),first?sixForReport(first):null);
+  },0);
+
+  const tok=state.parent_links[sid];
+  const base=(state.share_base_url||location.origin).replace(/\/$/,"");
+  const url=tok?`${base}/p/${tok}`:"";
+  if(tok){
+    parentLinkArea.innerHTML=`<div class="linkbox"><input id="currentParentLink" readonly value="${url}"><button class="btn secondary" onclick="copyText(document.getElementById('currentParentLink').value).then(()=>alert('링크를 복사했습니다.'))">복사</button><button class="btn secondary" onclick="window.open(document.getElementById('currentParentLink').value,'_blank')">테스트 열기</button></div>`;
+  }else{
+    parentLinkArea.innerHTML='<div class="small">아직 부모님 전용 링크가 없습니다.</div>';
+  }
+
+  shareStatus.style.display="block";
+  if(state.share_scope==="public"){
+    shareStatus.innerHTML="<b>✓ 외부 인터넷 공유 가능</b><br>이 링크는 집이나 외부에서도 열 수 있는 온라인 주소입니다.";
+  }else if(state.share_scope==="lan" || state.share_scope==="network"){
+    shareStatus.innerHTML=`<b>현재는 같은 와이파이 공유 주소입니다.</b><br>공유 주소: ${base}<br>부모님 휴대폰도 이 서버 PC와 같은 와이파이에 연결되어 있어야 열립니다. 집이나 외부에서 열려면 온라인 서버에 배포한 공개 HTTPS 주소가 필요합니다.`;
+  }else{
+    shareStatus.innerHTML="<b>⚠ 외부 공유 주소가 아직 없습니다.</b><br>현재 PC에서만 열 수 있는 상태입니다. 온라인 서버 배포 또는 같은 와이파이용 주소 설정이 필요합니다.";
+  }
+}
+async function copyText(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(e){}const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok}
+async function makeParentLink(){
+  const sid=Number(rStudent.value);if(!sid)return;
+  try{
+    const d=await api(`/api/students/${sid}/parent-link`,{method:"POST",body:"{}"});
+    const ok=await copyText(d.url);
+    let msg=ok?"부모님 전용 링크를 복사했습니다.":"부모님 전용 링크를 만들었습니다.";
+    if(d.warning)msg+="\n\n"+d.warning;
+    alert(msg);
+    await reload();rStudent.value=sid;renderReport();
+  }catch(e){alert("부모님 링크를 만들지 못했습니다.\n\n"+e.message)}
+}
+async function resetParentLink(){
+  const sid=Number(rStudent.value);
+  if(!sid||!confirm("기존 부모님 링크는 더 이상 열리지 않게 됩니다. 새로 만들까요?"))return;
+  try{
+    const d=await api(`/api/students/${sid}/parent-link/reset`,{method:"POST",body:"{}"});
+    const ok=await copyText(d.url);
+    let msg=ok?"새 부모님 링크를 만들고 복사했습니다.":"새 부모님 링크를 만들었습니다.";
+    if(d.warning)msg+="\n\n"+d.warning;
+    alert(msg);
+    await reload();rStudent.value=sid;renderReport();
+  }catch(e){alert("새 링크를 만들지 못했습니다.\n\n"+e.message)}
+}
+async function checkDiagnostics(){
+  diagnosticResult.style.display="block";
+  diagnosticResult.textContent="확인 중...";
+  try{
+    const d=await api("/api/diagnostics");
+    diagnosticResult.innerHTML=`✓ 서버 연결 정상<br>✓ 데이터베이스: ${d.database} (${d.database_url_type})<br>✓ 현재 등록 수련생: ${d.student_count}명`;
+  }catch(e){
+    diagnosticResult.textContent="오류: "+e.message;
+  }
+}
+async function downloadBackup(){const r=await fetch("/api/export");if(!r.ok)return alert("백업을 만들지 못했습니다.");const d=await r.json();const b=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="taekwondo-care-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function changePassword(){try{await api("/api/change-password",{method:"POST",body:JSON.stringify({old_password:oldPw.value,new_password:newPw.value})});alert("비밀번호를 변경했습니다.");oldPw.value=newPw.value=""}catch(e){alert(e.message)}}
+function drawLine(c,data){if(!c)return;const x=c.getContext("2d"),W=c.width,H=c.height,L=55,R=20,T=20,B=45;x.clearRect(0,0,W,H);x.font="12px sans-serif";for(let i=0;i<=4;i++){const y=T+(H-T-B)*i/4;x.strokeStyle="#e4e9f0";x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillStyle="#6b7280";x.fillText(100-i*25+"점",4,y+4)}if(!data.length)return;const step=data.length===1?0:(W-L-R)/(data.length-1),pts=data.map((d,i)=>({x:L+i*step,y:T+(1-(d.value||0))*(H-T-B),...d}));x.strokeStyle="#2f80ed";x.lineWidth=4;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();pts.forEach(p=>{x.fillStyle="#2f80ed";x.beginPath();x.arc(p.x,p.y,5,0,Math.PI*2);x.fill();x.fillStyle="#6b7280";x.fillText(p.label,p.x-13,H-16)})}
+function drawBar(c,data){if(!c)return;const x=c.getContext("2d"),W=c.width,H=c.height,L=55,R=15,T=15,B=55;x.clearRect(0,0,W,H);if(!data.length)return;const slot=(W-L-R)/data.length,bw=Math.min(55,slot*.55);data.forEach((d,i)=>{const h=d.value*(H-T-B),xx=L+i*slot+(slot-bw)/2,yy=H-B-h;x.fillStyle="#2f80ed";x.fillRect(xx,yy,bw,h);x.fillStyle="#6b7280";x.font="12px sans-serif";x.fillText(d.label,xx,H-28)})}
+function renderAll(){renderStudents();renderDash();renderMeasure()}mDate.value=new Date().toISOString().slice(0,10);reload()
+</script></body></html>

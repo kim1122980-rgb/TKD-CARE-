@@ -1,0 +1,19 @@
+TAEKWONDO CARE HEALTH V6 - RENDER 배포 체크리스트
+
+1. GitHub 새 저장소 생성
+2. 이 폴더의 내용 전체 업로드
+3. Render → New → Blueprint
+4. GitHub 저장소 선택
+5. TKD_ADMIN_PASSWORD에 강한 비밀번호 입력
+6. Blueprint Apply
+7. Web Service가 Live 될 때까지 대기
+8. https://서비스주소.onrender.com 접속
+9. admin + 설정한 비밀번호로 로그인
+10. 테스트 수련생 1명 등록
+11. 테스트 측정 저장
+12. 학부모 링크 생성
+13. 휴대폰 Wi-Fi OFF → LTE/5G에서 링크 열기
+14. 정상 확인 후 실제 수련생 데이터 입력
+
+운영 기본 파일은 render.yaml 입니다.
+render-free-test.yaml은 테스트 전용이며 실제 장기 데이터 보관용이 아닙니다.

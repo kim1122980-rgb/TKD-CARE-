@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{student.name}} 성장 리포트</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--text:#14213d;--muted:#6b7280;--line:#e2e8f0;--navy:#163a5f;--blue:#2f80ed;--green:#27ae60;--yellow:#f2c94c;--red:#eb5757;--softg:#eaf8f0;--softy:#fff8df;--softr:#fdeeee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans KR",sans-serif;color:var(--text)}.wrap{max-width:920px;margin:auto;padding:18px}.head{background:var(--navy);color:#fff;padding:25px;border-radius:20px;margin-bottom:15px}.head h1{margin:0 0 7px;font-size:25px}.head div{opacity:.78;font-size:13px}
+.grid{display:grid;gap:13px}.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1.25fr 1fr}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}.label{font-size:12px;color:var(--muted)}.value{font-size:28px;font-weight:900;margin-top:8px}.section{font-size:17px;font-weight:900;margin-bottom:13px}.small{font-size:12px;color:var(--muted);line-height:1.6}
+.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-weight:800;font-size:12px}.green{background:var(--softg);color:#157347}.yellow{background:var(--softy);color:#836900}.red{background:var(--softr);color:#a61b1b}.row{display:grid;grid-template-columns:1fr 65px 105px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+canvas{width:100%;height:280px}.note{background:#eef6ff;border:1px solid #d5e8ff;padding:12px;border-radius:12px;font-size:13px;line-height:1.65}.actions{text-align:right;margin-bottom:12px}.actions button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-weight:800}
+@media(max-width:650px){.kpis,.two{grid-template-columns:1fr}.wrap{padding:10px}.value{font-size:25px}}
+@media print{body{background:#fff}.wrap{max-width:none}.actions{display:none}.card,.head{break-inside:avoid}}
+</style></head><body>
+<div class="wrap">
+<div class="actions"><button onclick="window.print()">인쇄 / PDF 저장</button></div>
+<div class="head"><h1>태권도 성장 케어 리포트</h1><div>{{student.name}} 수련생의 움직임과 체력 변화를 꾸준히 기록하고 있습니다.</div></div>
+<div id="app"></div>
+<div class="card" style="margin-top:14px"><div class="small">※ 이 자료는 아이의 운동 변화와 성장 과정을 이해하기 위한 참고 자료이며 의료 진단을 대신하지 않습니다.</div></div>
+</div>
+<script>
+const STUDENT={{student|tojson}};
+const MS={{measurements|tojson}};
+const A={{assessments|tojson}};
+const CORE=["발목 배굴","딥 스쿼트","한발 스쿼트","프론트 플랭크","한발서기","제자리멀리뛰기","한발 착지","지지발 안정성"];
+const idx=item=>A.findIndex(x=>x.item===item);
+function score(m){if(!m)return null;const v=CORE.map(x=>m.scores[idx(x)]).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/(v.length*3):null}
+function txt(v){return v==null?"-":Math.round(v*100)+"점"}function stat(v){if(v==null)return["측정 전","yellow"];if(v<.5)return["조금 더 키워볼 부분","red"];if(v<.75)return["성장 중","yellow"];return["잘하고 있어요","green"]}
+function areaName(n){return({"발·발목":"발과 발목","무릎·하지정렬":"무릎과 다리 움직임","고관절·골반":"골반과 다리 움직임","코어·몸통":"몸통 힘과 안정성","상체·어깨":"상체와 어깨 움직임","균형·협응":"균형감각","파워·민첩성":"점프와 빠른 움직임","착지·부상예방":"안전한 착지","태권도 특화":"태권도 동작"})[n]||n}
+function areas(m){const o={};if(!m)return o;[...new Set(A.map(x=>x.area))].forEach(ar=>{const v=A.map((a,i)=>a.area===ar?m.scores[i]:null).filter(Number.isFinite);o[ar]=v.length?v.reduce((a,b)=>a+b,0)/v.length:null});return o}
+function six(m){const get=item=>{const i=idx(item);return i>=0&&Number.isFinite(m?.scores[i])?m.scores[i]:null},av=it=>{const v=it.map(get).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};return[{label:"몸의 움직임",value:av(["발목 배굴"])},{label:"다리 움직임",value:av(["딥 스쿼트","한발 스쿼트"])},{label:"몸통 힘",value:av(["프론트 플랭크"])},{label:"균형감각",value:av(["한발서기"])},{label:"점프·착지",value:av(["제자리멀리뛰기","한발 착지"])},{label:"태권도 동작",value:av(["지지발 안정성"])}]}
+const first=MS[0],last=MS.slice(-1)[0],fp=score(first),lp=score(last),delta=fp!=null&&lp!=null?lp-fp:null,st=stat(lp),ar=areas(last);
+const sorted=Object.entries(ar).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1]),strong=sorted.slice(0,2),weak=[...sorted].reverse().slice(0,2);
+document.getElementById("app").innerHTML=`
+<div class="grid kpis"><div class="card"><div class="label">현재 성장점수</div><div class="value">${txt(lp)}</div></div><div class="card"><div class="label">처음과 비교</div><div class="value">${delta==null?"-":(delta>=0?"+":"")+Math.round(delta*100)+"점"}</div></div><div class="card"><div class="label">현재 모습</div><div style="margin-top:13px"><span class="badge ${st[1]}">${st[0]}</span></div></div></div>
+<div class="grid two" style="margin-top:13px"><div class="card"><div class="section">성장점수 변화</div><canvas id="trend" width="800" height="300"></canvas></div><div class="card"><div class="section">몸의 6가지 움직임 균형</div><canvas id="radar" width="500" height="320"></canvas></div></div>
+<div class="grid two" style="margin-top:13px"><div class="card"><div class="section">잘하고 있는 부분</div>${strong.map(([a,v])=>`<div class="row"><b>${areaName(a)}</b><span>${Math.round(v/3*100)}점</span><span class="badge green">잘하고 있어요</span></div>`).join("")||'<div class="small">측정 전입니다.</div>'}</div><div class="card"><div class="section">조금 더 키워볼 부분</div>${weak.map(([a,v])=>`<div class="row"><b>${areaName(a)}</b><span>${Math.round(v/3*100)}점</span><span class="badge ${stat(v/3)[1]}">${stat(v/3)[0]}</span></div>`).join("")||'<div class="small">측정 전입니다.</div>'}</div></div>
+<div class="card" style="margin-top:13px"><div class="section">부모님께 드리는 한줄 요약</div><div class="note">${MS.length<2?"첫 측정이 완료되었습니다. 다음 측정부터 아이의 변화가 차곡차곡 쌓입니다.":delta>=.15?"처음보다 전체적인 움직임이 눈에 띄게 좋아지고 있습니다.":delta>=.05?"처음보다 조금씩 꾸준하게 좋아지고 있습니다.":delta>=0?"좋은 상태를 유지하면서 부족했던 부분도 조금씩 좋아지고 있습니다.":"최근에는 평소보다 점수가 조금 낮게 나왔습니다. 피로도와 컨디션을 함께 살펴보면 좋습니다."}</div></div>`;
+drawLine(trend,MS.map(m=>({label:m.measured_at.slice(2,7).replace("-","."),value:score(m)})));drawRadar(radar,six(last),first?six(first):null);
+function drawLine(c,data){const x=c.getContext("2d"),W=c.width,H=c.height,L=55,R=18,T=20,B=45;x.clearRect(0,0,W,H);x.font="12px sans-serif";for(let i=0;i<=4;i++){const y=T+(H-T-B)*i/4;x.strokeStyle="#e4e9f0";x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.fillStyle="#6b7280";x.fillText(100-i*25+"점",3,y+4)}if(!data.length)return;const step=data.length===1?0:(W-L-R)/(data.length-1),p=data.map((d,i)=>({x:L+i*step,y:T+(1-(d.value||0))*(H-T-B),...d}));x.strokeStyle="#2f80ed";x.lineWidth=4;x.beginPath();p.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.stroke();p.forEach(q=>{x.fillStyle="#2f80ed";x.beginPath();x.arc(q.x,q.y,5,0,Math.PI*2);x.fill();x.fillStyle="#6b7280";x.fillText(q.label,q.x-12,H-15)})}
+function drawRadar(c,now,before){const x=c.getContext("2d"),W=c.width,H=c.height,cx=W/2,cy=H/2+6,R=Math.min(W,H)*.33,N=6;x.clearRect(0,0,W,H);x.font="12px sans-serif";x.textAlign="center";for(let l=1;l<=4;l++){const rr=R*l/4;x.beginPath();for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N,xx=cx+Math.cos(a)*rr,yy=cy+Math.sin(a)*rr;i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.closePath();x.strokeStyle="#dfe6ee";x.stroke()}now.forEach((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/N,xx=cx+Math.cos(a)*R,yy=cy+Math.sin(a)*R;x.beginPath();x.moveTo(cx,cy);x.lineTo(xx,yy);x.strokeStyle="#e7edf4";x.stroke();x.fillStyle="#4b5563";x.fillText(d.label,cx+Math.cos(a)*(R+35),cy+Math.sin(a)*(R+27))});function poly(arr,stroke,fill,w){if(!arr)return;x.beginPath();arr.forEach((d,i)=>{const a=-Math.PI/2+i*2*Math.PI/N,r=(d.value||0)/3,xx=cx+Math.cos(a)*R*r,yy=cy+Math.sin(a)*R*r;i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=stroke;x.lineWidth=w;x.stroke()}poly(before,"#9ca3af","#9ca3af18",2);poly(now,"#2f80ed","#2f80ed2a",3)}
+</script></body></html>

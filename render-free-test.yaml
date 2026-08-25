@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: taekwondo-care-health-test
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taekwondo-care-db-test
+          property: connectionString
+      - key: TKD_SECRET_KEY
+        generateValue: true
+      - key: TKD_COOKIE_SECURE
+        value: "1"
+      - key: TKD_ADMIN_USER
+        value: admin
+      - key: TKD_ADMIN_PASSWORD
+        sync: false
+      - key: TKD_ADMIN_NAME
+        value: 관리자
+      - key: WEB_CONCURRENCY
+        value: "1"
+
+databases:
+  - name: taekwondo-care-db-test
+    plan: free
+    region: singapore
+    databaseName: taekwondo_care_test
+    user: taekwondo_care_test
+    ipAllowList: []
